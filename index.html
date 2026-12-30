@@ -5014,6 +5014,60 @@ body[data-in-car="1"] #touch-controls #btn-touch-car-back {
     pointer-events: auto !important; z-index: 40 !important;
 }
 body[data-in-car="1"] #touch-controls #btn-touch-car { opacity: 0.85 !important; }
+/* ===== BOTAO "SAIR" DO CARRO / MOTO =====
+   Enquanto o jogador esta dirigindo (carro ou moto), o #touch-controls REAL e
+   movido para uma camada fixa acima de todo o HUD (botoes de frente/tras e o
+   botao vermelho SAIR). Ao sair, ele volta para o #hud como antes. */
+#vehicle-controls-layer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    pointer-events: none;
+}
+body[data-vehicle-controls="1"] #vehicle-controls-layer { display: block; }
+#vehicle-controls-layer #touch-controls {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    visibility: visible !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+}
+#vehicle-controls-layer #touch-controls .touch-button { pointer-events: auto !important; }
+body[data-vehicle-controls="1"] #vehicle-controls-layer #btn-touch-car-fwd,
+body[data-vehicle-controls="1"] #vehicle-controls-layer #btn-touch-car-back {
+    display: flex !important; visibility: visible !important; opacity: 0.95 !important;
+    pointer-events: auto !important;
+}
+body[data-vehicle-controls="1"] #vehicle-controls-layer #btn-touch-car {
+    display: flex !important; visibility: visible !important; opacity: 1 !important;
+    pointer-events: auto !important;
+    right: 9.2rem !important; bottom: 9.4rem !important;
+    width: 4.4rem !important; height: 4.4rem !important;
+    background: rgba(220, 38, 38, 0.96) !important;
+    background-image: none !important;
+    border: 2px solid #fecaca !important;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.9) !important;
+    z-index: 50 !important;
+    animation: exitCarPulse 1.1s ease-in-out infinite;
+}
+body[data-vehicle-controls="1"] #vehicle-controls-layer #btn-touch-car .car-btn-icon { display: none !important; }
+#btn-touch-car-exit-label {
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1; gap: 1px; color: #fff; font-weight: 900;
+    font-size: 0.62rem; letter-spacing: 0.5px; text-align: center;
+    pointer-events: none; width: 100%; height: 100%;
+}
+body[data-vehicle-controls="1"] #btn-touch-car-exit-label { display: flex !important; }
+#btn-touch-car-exit-label svg { display: block; }
+@keyframes exitCarPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
 body[data-game-phase="2"] #joystick-container { pointer-events: auto !important; touch-action: none; }
 body[data-game-phase="2"] #joystick-container .touch-button { pointer-events: auto !important; }
 body[data-game-phase="2"] #selection-control-preview { display: none !important; }
@@ -5229,6 +5283,10 @@ body[data-game-phase="2"] #selection-control-preview { display: none !important;
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="#fb923c"><path d="M12 20.5L17.5 15h-3.2V5.5h-4.6V15H6.5L12 20.5z"/></svg>
             </button>
             <button id="btn-touch-car" title="Entrar / Sair do Carro" class="touch-button hud-draggable absolute" style="display: flex; opacity: 0.48; pointer-events: auto; right: 9.2rem; bottom: 1.2rem; width: 3.1rem; height: 3.1rem; transform-origin: center center;">
+                <span id="btn-touch-car-exit-label" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8V3zm-1.3 5.3L4.4 12l4.3 3.7V13h6v-2h-6V8.3z"/></svg>
+                    SAIR
+                </span>
                 <span id="btn-touch-car-icon" class="car-btn-icon" aria-hidden="true">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="#ffffff" style="display:block;">
                         <path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11h.5A1.5 1.5 0 0 1 21 12.5V17a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 4.5 11H5zm2.2-.5h9.6l-1-3.2a.6.6 0 0 0-.6-.3H8.8a.6.6 0 0 0-.6.3l-1 3.2zM7 15.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm10 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/>
@@ -6879,6 +6937,10 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
         let touchLookId = null;
         let lastTouchX = 0;
         let lastTouchY = 0;
+        // Volante pelo lado direito da tela: arrastar o dedo vira o carro.
+        let touchSteerDir = 0;        // -1 esquerda, +1 direita, 0 reto
+        let _carSteerTouchId = null;  // dedo que esta segurando o volante
+        let _carSteerLastX = 0;
         let touchSprintActive = false;
         let isEditingHud = false;
 
@@ -19452,6 +19514,16 @@ function createImageMansion(x, z, rotY = 0) {
 
                 for (let i = 0; i < e.changedTouches.length; i++) {
                     const t = e.changedTouches[i];
+                    // Dentro do carro o lado direito vira o VOLANTE (nao a camera):
+                    // cada toque no lado direito fica preso ao volante.
+                    if (typeof islandCar !== 'undefined' && islandCar) {
+                        if (t.clientX >= window.innerWidth * 0.38 && _carSteerTouchId === null) {
+                            _carSteerTouchId = t.identifier;
+                            _carSteerLastX = t.clientX;
+                            touchSteerDir = 0;
+                        }
+                        continue;
+                    }
                     if (t.clientX >= window.innerWidth * 0.38 && touchLookId === null) {
                         touchLookId = t.identifier;
                         lastTouchX = t.clientX;
@@ -19461,8 +19533,27 @@ function createImageMansion(x, z, rotY = 0) {
             }, { passive: false });
 
             document.addEventListener('touchmove', (e) => {
-                if (!gameRunning || isGameOver || isEditingHud || touchLookId === null) return;
+                if (!gameRunning || isGameOver || isEditingHud) return;
                 if (e.target && e.target.closest('#settings-modal')) return;
+                // VOLANTE no lado direito enquanto dirige: o deslocamento horizontal
+                // do dedo define esquerda/direita, proporcional ao arrasto.
+                if (typeof islandCar !== 'undefined' && islandCar && _carSteerTouchId !== null) {
+                    for (let i = 0; i < e.changedTouches.length; i++) {
+                        const t = e.changedTouches[i];
+                        if (t.identifier === _carSteerTouchId) {
+                            e.preventDefault();
+                            const dx = t.clientX - _carSteerLastX;
+                            _carSteerLastX = t.clientX;
+                            const range = Math.max(28, window.innerWidth * 0.055);
+                            touchSteerDir = Math.max(-1, Math.min(1, touchSteerDir + dx / range));
+                            // sem arrasto o dedo parado mantem a curva suave
+                            touchSteerDir *= 0.97;
+                            if (Math.abs(touchSteerDir) < 0.02) touchSteerDir = 0;
+                        }
+                    }
+                    return;
+                }
+                if (touchLookId === null) return;
                 e.preventDefault();
                 for (let i = 0; i < e.changedTouches.length; i++) {
                     const t = e.changedTouches[i];
@@ -19478,6 +19569,10 @@ function createImageMansion(x, z, rotY = 0) {
                 for (let i = 0; i < e.changedTouches.length; i++) {
                     if (e.changedTouches[i].identifier === touchLookId) {
                         touchLookId = null;
+                    }
+                    if (e.changedTouches[i].identifier === _carSteerTouchId) {
+                        _carSteerTouchId = null;
+                        touchSteerDir = 0;
                     }
                 }
             };
@@ -19654,7 +19749,9 @@ function createImageMansion(x, z, rotY = 0) {
             sprintBtnEl.addEventListener('click', toggleTouchSprint);
 
             const carBtnEl = document.getElementById('btn-touch-car');
+            let _carExitAt = 0;
             const handleCarToggle = (e) => {
+                if (islandCar || (islandMoto && islandMoto.riding)) _carExitAt = Date.now();
                 if (isEditingHud) return;
                 e.preventDefault();
                 e.stopPropagation();
@@ -19676,6 +19773,24 @@ function createImageMansion(x, z, rotY = 0) {
                 carBtnEl.addEventListener('touchstart', handleCarToggle, { passive: false });
                 carBtnEl.addEventListener('mousedown', stopCarBtnMouse);
                 carBtnEl.addEventListener('click', handleCarToggle);
+                // Dirigindo: o botão SAIR responde ao primeiro toque (pointerdown),
+                // sem esperar o "click" que pode ser cancelado pelo arrasto da câmera.
+                const exitNow = (e) => {
+                    if (!(islandCar || (islandMoto && islandMoto.riding))) return;
+                    if (isEditingHud) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleCarToggle(e);
+                };
+                carBtnEl.addEventListener('pointerdown', exitNow, { passive: false });
+                // Depois que o toque já virou SAIR, o "click" que vem em seguida
+                // (e o touchstart sintético) não pode entrar de novo no carro.
+                carBtnEl.addEventListener('click', (e) => {
+                    if (Date.now() - _carExitAt < 700) { e.preventDefault(); e.stopPropagation(); }
+                }, true);
+                carBtnEl.addEventListener('touchstart', (e) => {
+                    if (Date.now() - _carExitAt < 700) { e.preventDefault(); e.stopPropagation(); }
+                }, { passive: false, capture: true });
             }
             // (o antigo aviso flutuante #car-enter-prompt foi removido do HTML)
 
@@ -19764,7 +19879,28 @@ function createImageMansion(x, z, rotY = 0) {
             try {
                 if (hidden) document.body.setAttribute('data-in-car', '1');
                 else document.body.removeAttribute('data-in-car');
+                if (hidden) document.body.setAttribute('data-vehicle-controls', '1');
+                else document.body.removeAttribute('data-vehicle-controls');
             } catch (e) {}
+            // O botao de SAIR (btn-touch-car) fica sempre visivel e clicavel
+            // dentro do carro: garante display/opacidade depois de
+            // updateCarProximity rodar.
+            try {
+                const exitBtn = document.getElementById('btn-touch-car');
+                if (exitBtn) {
+                    if (hidden) {
+                        exitBtn.style.setProperty('display', 'flex', 'important');
+                        exitBtn.style.setProperty('visibility', 'visible', 'important');
+                        exitBtn.style.setProperty('opacity', '0.9', 'important');
+                        exitBtn.style.setProperty('pointer-events', 'auto', 'important');
+                    } else {
+                        exitBtn.style.removeProperty('visibility');
+                        exitBtn.style.removeProperty('pointer-events');
+                    }
+                }
+            } catch (e) {}
+            // Volante: solta o dedo e volta reto ao entrar/sair
+            if (hidden) { _carSteerTouchId = null; touchSteerDir = 0; }
             for (let i = 0; i < _carHudIds.length; i++) {
                 const hb = document.getElementById(_carHudIds[i]);
                 if (!hb) continue;
@@ -20109,10 +20245,15 @@ function createImageMansion(x, z, rotY = 0) {
 
         function updateIslandCar(delta) {
             if (!islandCar) return;
-            const steer = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) -
-                          (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
-            const accelerating = keys['KeyW'] || keys['ArrowUp'] || touchMoveDir.z < -0.18;
-            const braking = keys['KeyS'] || keys['ArrowDown'] || touchMoveDir.z > 0.18;
+            // Volante: teclado (A/D) OU arrastar o dedo no lado direito da tela
+            // (touchSteerDir). O dedo manda quando ha um arrasto ativo.
+            const _steerFromTouch = (_carSteerTouchId !== null) ? touchSteerDir : 0;
+            const steer = (_steerFromTouch !== 0)
+                ? _steerFromTouch
+                : ((keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) -
+                   (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0));
+            const accelerating = keys['KeyW'] || keys['ArrowUp'] || touchMoveDir.z < -0.18 || _carBtnFwd;
+            const braking = keys['KeyS'] || keys['ArrowDown'] || touchMoveDir.z > 0.18 || _carBtnBack;
             if (accelerating) islandCar.speed = Math.min(islandCar.maxSpeed, islandCar.speed + islandCar.acceleration * delta);
             else islandCar.speed *= Math.max(0, 1 - 1.35 * delta);
             if (braking) {
@@ -25515,6 +25656,13 @@ function createImageMansion(x, z, rotY = 0) {
             const applyButtonPrefs = (visible, scale) => {
                 const clampedScale = Math.max(0.65, Math.min(1.45, Number(scale) || 1));
                 touchControlsEl.classList.toggle('hidden', !visible);
+                // No carro/moto o botao SAIR nao pode sumir: a camada do veiculo
+                // garante o botao mesmo com os botoes a pe desligados.
+                try {
+                    if (!visible && document.body.getAttribute('data-vehicle-controls') === '1') {
+                        touchControlsEl.classList.remove('hidden');
+                    }
+                } catch (e) {}
                 toggleTouchEl.checked = visible;
                 scaleSliderEl.value = clampedScale.toFixed(2);
                 scaleValEl.innerText = `${Math.round(clampedScale * 100)}%`;
@@ -26328,6 +26476,40 @@ function createImageMansion(x, z, rotY = 0) {
 
 
 
+<script id="vehicle-controls-layer-script">
+(function () {
+  // Dirigindo carro ou moto (data-vehicle-controls="1"): o #touch-controls REAL
+  // vai para uma camada fixa acima de todo o HUD, com frente/tras e o botao
+  // vermelho SAIR sempre visiveis e clicaveis. Fora do veiculo, volta ao #hud.
+  const layer = document.createElement('div');
+  layer.id = 'vehicle-controls-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  const source = document.getElementById('touch-controls');
+  const hud = document.getElementById('hud');
+  if (!source || !hud) return;
+
+  function place() {
+    const inVehicle = document.body.getAttribute('data-vehicle-controls') === '1';
+    const phase = document.body.getAttribute('data-game-phase');
+    if (inVehicle && phase !== '2') {
+      if (source.parentElement !== layer) layer.appendChild(source);
+      source.classList.remove('hidden');
+      source.style.removeProperty('display');
+    } else {
+      if (source.parentElement === layer) hud.insertBefore(source, hud.firstChild);
+      try {
+        const v = localStorage.getItem('kimera_touch_visible');
+        if (v === '0') source.classList.add('hidden');
+      } catch (e) {}
+    }
+  }
+  const mo = new MutationObserver(place);
+  mo.observe(document.body, { attributes: true, attributeFilter: ['data-vehicle-controls', 'data-game-phase'] });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place, { once: true });
+  else place();
+})();
+</script>
 <script id="waiting-room-controls-layer-script">
 (function () {
   // Na sala de espera (fase 2) o #touch-controls REAL é movido para uma camada
@@ -26363,6 +26545,11 @@ function createImageMansion(x, z, rotY = 0) {
 </script>
 <script id="selection-control-preview-script">
 (function () {
+  // DESLIGADO: este clone copiava os ids dos botões (#btn-touch-car etc.),
+  // criando elementos duplicados no DOM. O getElementById podia devolver o
+  // clone (sem listener) em vez do botão real, e o toque não fazia nada.
+  // A sala de espera já usa os botões REAIS via #wr-controls-layer.
+  return;
   function mountWaitingRoomControls() {
     const waitingRoom = document.getElementById('waiting-room-screen');
     const source = document.getElementById('touch-controls');
