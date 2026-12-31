@@ -4199,6 +4199,14 @@ three/build/three.module.min.js:
         }
         #btn-mini-lobby:hover { border-color: #22d3ee; color: #67e8f9; }
         body[data-game-over="1"] #btn-mini-lobby { display: inline-flex !important; }
+        /* Ao terminar a partida, esconde o HUD e todos os controles de jogo;
+           mantém visíveis os botões próprios da tela de resultado/lobby. */
+        body[data-game-over="1"] #hud,
+        body[data-game-over="1"] #touch-controls {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
         .game-over-actions .btn-start {
             padding: 0.95rem 0.75rem;
             font-size: 0.95rem;
@@ -5045,7 +5053,7 @@ body[data-vehicle-controls="1"] #vehicle-controls-layer #btn-touch-car-back {
 body[data-vehicle-controls="1"] #vehicle-controls-layer #btn-touch-car {
     display: flex !important; visibility: visible !important; opacity: 1 !important;
     pointer-events: auto !important;
-    right: 9.2rem !important; bottom: 9.4rem !important;
+    left: auto !important; right: 1rem !important; bottom: 1.2rem !important;
     width: 4.4rem !important; height: 4.4rem !important;
     background: rgba(220, 38, 38, 0.96) !important;
     background-image: none !important;
@@ -5121,7 +5129,7 @@ body[data-game-phase="2"] #selection-control-preview { display: none !important;
         
         <div class="absolute flex items-start gap-2.5" style="top: 0.75rem; left: 0.75rem;">
             <div class="relative">
-                <canvas id="minimap-canvas" width="138" height="138"></canvas>
+                <canvas id="minimap-canvas" width="92" height="92" style="width: 92px; height: 92px;"></canvas>
             </div>
             <div id="zone-status" class="glass-panel" style="padding: 0.45rem 0.75rem;">
                 <div id="zone-timer-title" style="font-size: 9px; color: #f59e0b; font-weight: bold; text-transform: uppercase;">Nova Zona em</div>
@@ -5130,7 +5138,7 @@ body[data-game-phase="2"] #selection-control-preview { display: none !important;
         </div>
 
         
-        <div id="weapon-switch-bar" class="absolute flex flex-col gap-1" style="top: 9.4rem; left: 0.75rem; width: 8.6rem; pointer-events: auto; z-index: 12;">
+        <div id="weapon-switch-bar" class="absolute flex flex-col gap-1" style="top: 6.9rem; left: 0.75rem; width: 8.6rem; pointer-events: auto; z-index: 12;">
             <div id="weapon-buttons-list" class="flex flex-col gap-1"></div>
         </div>
 
@@ -5467,7 +5475,6 @@ body[data-game-phase="2"] #selection-control-preview { display: none !important;
     </div>
 
     
-    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script>
 /* Áudios MP3 em Base64 (extraídos do index.html - 100% Offline) */
 const MAIN_GUN_SOUND_DATA_URI = "data:audio/mpeg;base64,//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAAbAAAx7gAMDAwSEhISISEhITAwMD8/Pz9KSkpKU1NTYGBgYG1tbW18fHx8iYmJk5OTk5ubm5ujo6OpqampsbGxsbi4uL+/v7/FxcXFzc3NzdTU1Nzc3Nzi4uLi6enp8fHx8fn5+fn///8AAABQTEFNRTMuMTAwBLkAAAAAAAAAADUgJANATQAB4AAAMe6+hAYDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//uwZAAA8LMAyeggAAgAAA/wAAABC3yXESwkwEACgGHAEAAEFAGmw9tAAADKHMvE7wcBDy5/DAn1vXqrFE1KAESc8FmTiqyXIwoiC0z4hR84tAnVxkSSVXK4xXS/guah0F1HusdCiyj5qWM1D/lCcQiQIB4ekmUeUScBxYTQ54sfYkxC/z9dlPpRbNHZJlPzPp2qRt/kguRiruaQALRKBrvdahNQd9nSCvbQ05sOhYc3Zmy7HkrTobbQm7WX8NQyJyBnePjmE0Nd1YusqmtWODfg2w9TNqCYnYHzdbAC1iyiP28WcL6L+7v/kP9uTaSRiad10gmCVuaDNB4wHQ3qBvjotnHwdCo5kgE5ZA1ycRnmG0xG29RiCADZtRlcYPBeoF0oWTo8ovWw27oIJj07HDghN2GEhAxP3CAPZ6RQQlzBiBBAq+hn98X7RSTE6ekWXfyrv138R3Zr9p8hRz4vRV8f7P0fZq/ML/////////XVglbrkhcaZSAswTEQRmJBmDOGyAmdBnDngUOkhMMTJDJEndoCi17rCBcAmqsADRZmVIBCGiKExFGYDfb8xQXQ3BLxCQsG7c6pgCkN3VWS4LeF4y3Z6UqSB0uDKFfD6sDacXkkqN6G7Mi6F1UjiJ6MJQIhg3HkaGazmsIbx6DWnu46b9ITAgiwBatQZFlwoqypPh+mkK4THcN30ey27OziBzmkOBcjfLEDkQgkBYiCSHhs2DoNA/DGQhVmGCrHrR52IQwE4mjIRK1EoSj85zvFjYkIvvef/SBK/XbQrFYwU9Jj/YGBMqN/Bu2PBUf1OfVXud/bk7NFSYSKUjDiTaAJ3rT/+2Bk7YDytjHEyWYb0AAAD/AAAAEPTRkTh6TPACAAYkAQAABmZHu78GQy5qwRROieZdfyzgATo9V4MHZLzOwIlWJ5ImfCp/J4RvtRhRCSBeVZ7RtwyXUVNxIzF9pRWVzjvXpi3fm/4cBGk0lVyllabRUByRwYuJGSOpi6sDiUaejXkM10dAomLABvUcZEhmklIBGDIS8tG097TWSDREwEnWWOATpnzVpgWoHSxoWQkFMaXEBcOrBVQYNKaooa8uYA8FypkTIKINULqGYBBQGYkAgnWBWMXXHiyQ9Pxtl5BQUBCIKZojJZpMMPLmmIBDIVZhiSoODBYEEICQgj4YECAlYjBMD/+8Bk8QAHs1XE61h84FFnyM0YaZpkIXUbtb0AAeSq5X6ekATTCbul2VhQuRS1LPlANGhDRR9OwGh0e0y4ypJnjuPKj/hyaXMp2oGz1nyrV0u6oIx9VdX8HpXqPUcaT2VpTHe9T5eJVAuIiQX8Zbg+lHB0XZEXwgdVB2IdS7ZnA1J9axnlTw27bIGbg43DkGOU7r9w+6dtMCcupGMUduTrwgXv//////6qWMIB4VnZHZ2RoFBVMn2S4kppo9USPUs2LlXRX1F9ggslZPmGDaTO3Fu4pAE3U1EcHt/GGNjBiGQTbmmaLtWSJ0QGPKbdfZoIIEDGI20cqejeu2+GJau/1UsR46Ec9r+f318blOc8v1f7dZaWf///4vN3kx737W4xsIr6eBaSeHRWqSSD/k0DJYV90NE3BQMz8cwKcUAmlCgEkaccGVzilwsBHl4IHjoQ0sEKKgMYAVQusuUFRF6Q4ZXZAmaZoLQAKRmgGzHDiVCVDBkemuKCEKAVLR2IhVA0cnOaqw52nqLcTaAhKVKIWPXLBqT0FpQqUR1LqnaW09nCOgJKSRQwGRHNdCPslV/DLlYRugg6MWocwaso43EihTOW5OTMrbFKWiW5RfiDUYfhiIVZYw1RQvuMCiMBRB5QsAzWkopJKIZf6S32uQdTUkorf9SdqXBphaEpXowDnLima1ZeIRYqXmhxQZmn0rcVzNagVjjX5DLOc7X////BoIwGsE/sh792j////f2tJq29lAyMycCeDYofzV5DE4vI9ABc0Q6NY6ill47trTED0CYJa9Tyzoaqv2QSQJRmF2AoaZ654tiyWQcFqr9ds42h5Y3ftaeMrtFhC+9dgeNP3PtsVXypZ/1/wKkjFGGgUQQgAQAAAYbsCWoB7JagF4YQQaYoc48ENjOxzT1TAFBUEci8e5Ue86ECSqQBgAxxzHxHEDePBLhEKDizRLLBQYUcIIwCTLgiEAjGkP/7wGTbgAhuYNH+ayQAWKVaj8WpECJ5hVm5rJABIJgqqwYwAMfKIyIAlE6BbEHBISDFAGUGnCAQqmA5RlhoEGcQjywegYapyjEJBt0dZLdSDdmaKTBwEIQcRuVyxhS5PiD6dmKw61nPf9G9XxfAOXX2WvTdljWk9HHZ+3yJIcUqqCq5SoMrs0gmSSZo5d9dbFHjgZbywigcRbabpYYg1hkdZ2hWsSMxmgpU6JqMISGcSDeqt6Xo6sKh5Q13ZN+nxgGLN/bo57Hn6y31dapHtr2P/9f///tAbA/cs3/3M////6z1QNR5SIAEGGAEIZKAJFj80uFd30R67iDBvysFNEpJCDKaeY61Qfa+7sXCIvh/vvTpH8Qi/yyn3mawQVM+AzjuZ3lyeqx6rvUHwz+n+6ogAAAAAAB2NGPRGXGmPFGbCHTRhTqcReZgWXfMYAQRmXEAZsAR5pwgwBMIeM0KK1483JGAHQGDIjS1ASChQATm5FCz4ClDTxjTlRkmacgdfKpqMljMvCA+AgplRhkBJoM5oAZhxhhRwcwZtFUTErwxEIBixFMETCg0PCi2SWaU5kh5aMw4dBCzF91cl0S8xjwBiAIwDlhkwd0wJc0wRBKZNWLHhWOYAyaKOdwiAQQjAm5DA4eBracwGQCyZGcHMzFB11kwBLcxSMHZTKGwMIAIwCnDAgxpeY1AY0QDiQCAkAcxYkeIFAUuywkyIUKkVqpkNihLDGxlxXleBoTAXvjUXlT/skaFLdTlL/f/+5X61t6IEjU1DNi5TzMtm2zRaewy1h3tvv6//3jKpZTVzPUYCAAAIAN/UUkBMeeRZddmV0fRmUpEKAVKlnDPv7e3mt+3ajyMiGFXONIyJ5aCXjP/+0muRSlFf1wAKqDygRkAyMCVgQHLbGYANBBwFdIKEF010S4aCo9slL7jhsHFBZkCAocNLzpwF7gaEL+AoUZwGYeOFABKICHxBDMS//vAZNWHCXlc0tdrQAg4hWq64YgBHuFJTw1kt6CegCv0AAAETOa06BwfgSKhC4ATC8QXmN2Y2W0zTJMa4XhDEVYS3JEWhqrqKOy+bVkkwMKtBJVJl/IPkxQWu4QEFkWGKnYmykxxgUKF2hYsxxwMGYwoAjMaQBdGWlDygIiZFgGdl2XPQAkIKVRjkLUcEADoNJhAJY2ygMODTTHQLwqbSFFNOsuiX6R5RytoeIpP2zFsCQZcFA1qKaTM405VBKp+Bp2/zvN8/9CqMOJGViDDiYKHzqUm0bSDIMcZZALJM4SSakslyakESOOjCxusSnP7yP68VG2fot9bmAJ7f//6KmAIAAAAAAAegyOFDoQAgNIMO3DVCuwUQL6J1JPSEtoJCOXBDRBIMKCvqMjqapporoHF3DFHB05NGpoaBhCwEWmZKiUApTXhMgdrr8rPLPglMzCDIY9MEJwRRdam6vUw2YITCzEFtOiZexrcDzcFUzjO5Pw+mSqJuMBOe4zWWlNOBg08lpF1h0LXkhjEdMYLkcQIss1AQgJcRbTrMKV5NMBNAnKUHcJGl0mZqghSjizRaTd3BjppCwZFxHhQBfqtqmTuwMpsrE2bK7Cq+qefqcv9/v///5LWkndqCgkOpu8qwBCYCAASA+BcTGR9ofCJJjLgw4LgZIJYjB8V5+32cs7PNd5f7pyHxDMP//F3Y2mZp1SoUzEADwSzRgDFiMgqsuuyJAaWRWiWYL8PSX6TvcnrKpK78/H4jEIBzuQ5Ryyu/a8o7DEBswc9zZE/7/vs4kNMFQyxbR0hwhJWblLyjGf/khwzckTMohhgmJSdCUEQrKmhScQMxbcJl4FXkqiTSpOUQk6QqemdQmZkJRIVD4iKjkAcPNMV3//+3uphVc5ZkCsFAAAABcFRybNueUbXTks9yPILLA5kAAiDqnxRT//LoQsSX6N9DbVJrQl5D//pMCxmlVXHVTEAAAD/+6Bk7YIG/1JUazgeWDAgGr0AAAER+UNr7CS5KMwJavQQjAQOILMVxEc8AIkAHKCwk0JAZQU4Q1I943R6zJ/GWw6yWAfcuH70Ucvc3EndWY9LftlUg0l1o3Ds267KYaZ44zuN1uW6krhymqe/RG+p4tlnnugXsKbIuVj6XDPBURhwFhVqRhQDAxH1oorThBljUKEehBuUMIRLOR4XndWzqOqnAyImFAMJicXFR1f//++mMUEmADBkhEIAIBfAobYB2jq0phhJxZsgRIUHiQ7+Z+mtb5NKPEyVsb72AVSE//68nLagAFwFbW9BMyZIAIdiJhFBW9RWR8R3MiiUqscPr4eKA4Su1fjn0ECRpcq5XXdkQqFhIZK7ZLEwOwcSmH+J8TMc51BUAOLCXE9zK0nTzQ8x08wrbmuWxHq9gX2d5aA2s6lcmh6XNpNZOHqVgnpIkk9HaLRMSdGKJZZDvOtVJRvopaj7M03EJbphYSiaT+NQ504cLOep1DoMCcPJguEQmNxFFo6rT///6mpQweOPkjiAFEQAAAQDwagY3cI4yU+JrmTCgqZWdGihc8rR/5xxEVkUbOKY+9O///+26qkHQAAAAABwASjGiTcFritFkxAI1B0hCSCiQUCtYvc66hT4sDQyT7ShIkq8rRIL6J2F9wcsMnmFMA0xpg3JgNcabJ4wEXx6Dm6GgPH/+5Bk9wMEw1Daewwuui0gGu8AAAEWCU1ejDz3YK8IKvQQiHzjgdArYigWdQTBcAHDMWUzVHToRuW/z6Pinuy9MoMNSDfNg7NIfhtojS1ytiUAhLNBCA4ZadQJ2DCjLsJwrrTThsOFVqS/b0DOpEKHITIZSSUPvqboPRsDAj0Q8qhesCjsSjGGIOzhFaPzMGzKnQHNfYI77AGGNelLqxJpql0ifWUUkMUMtxs8z1jrn/l5ESGzfxVEQifqAAEAAAAAAHBnSnkISDUjTWzdpKFjFk0SASochGJvZilKyNb0qZvrSfLIsSO9JmSLHVbJYsw52RVKFCjNDH3f/+lBFYIAFImuM8AkgKs6KL/DbisojCDRI9tzZasxcLBGZIIUBix0jAcoOEXHTiQ5g5nNqJzEmUBNJgAaCEQaIgqLGXEh0Z6a0aGiNZmZqVAoIdk9CZBJic2CQJEDC1NhYFdSEoRigmIwhC3K9W5pMrpM4WEqtGjlmioKoKZdiPJiCGCGn2DSxGWF4wFuZGB1XEz5onihgoOD1UNhoQRmj8o5IYqQc8L/+7Bk5IMHGFHU6zkdeEEHCn0ExZUgNUdOjG8yqI+AbXwQAAQbDkKIGTZVJXTJdEswioEgEKpqAAyU0kzCEEo0+DTJLgM4GzAUqAkWeDJIXCBi6KaHZV6aLHU95YpOQKrQhdoVCC4O0wHMhyxvlnHmP/zXP5r9a5/8/P69LkWOUHwrrGRbsIMrbwCix8wK0mxZ5J1LNAG4/t03fYJ98fJxTV0/8WqkBogAAAAAcA8WDhaAUxZJnA8bMWAdpehCJBIASEUKZOau34kxhgCARDqXeUAMsIEIUVEJGmoFHXLmMXGdSG3pgrcazGdMgde0e3YcBLxqVICggAwJX+isPEYFDhc64AE4BqEoFVxIAHEOkqqivdWsGOJ1t8XHLCCNhgBZKaP+zZMYYTKogOxAQJgPmSCWpLgmNcZqjvCiJhiBgoqUZTQdoYKQRoNJoASCNDgTHoUmZOEdGGEFXgQOJfP0AoDPNNksxVQc+ACA8QdFRpHEREssK1GH1tPciZGGPw0uxYmnWQMXdF3Il8OtdfuSxerWqznM//PmO8f//3/97vl7eOHN//7uuzNMzLqRFrk4CnTEQvY4uLNfRYQBUA+b9Nf9fJpskFoopr/TAAQAAAuGX4CgBmNhdAgqORAWAFjQcSvgRgJbIA2JB2rGkGAVaazR6QBiJiMIegqJjxgYKZGEGkAQFkFBDM7IyYXMMAjeRMifTEwo8ckNVhIUxZw4I4CQDAUFaC7ydJmjZkQoKbhcUSEbhlR4iEhgcOHsvBg4uyYQIBgk8EFzUlAMIDmam0MrpIkwQPGVJaJmgw7NsGFpxoWQVTGiBCX4bMkoEwzswv/7sGTmgwgZVdRrXM2II8AbfwQAASINJUqM71JgnIAtPAAABBwSIGeHG1MmIPGbbmSNizAABTWwjQgAwmYAoZRCABRRIb4mdzJtLQNbmaIGgQDygMTmvIGBSvcYwEDCgBFEIcEC0GBCBFghWCckMBMGYovlDRVRDWJv/HorylfXPsds8/8bwCMIWtajdWcpUR3hTUArGlgDJZbzaxIne11a7ihlAvLGBYp9ztijQuh7Pb7f1G0VCAAAABwLBBIChZiMsTTIi41NUCrqJOIiAyQBLAQIBAHAKRJhoCOBYsMggIMENEEpkYqaOGAgQMDPB5gMGCQqaDSuZYqGEnJlCAeTLiRmYyrG8oRi04bxvnoxGwtArSYVqY0GI7oNzrwBhNAEYA8YBAAlyVhiQJrBxIUMAABopyh4CJACoINMMEkBojxshJkBriIjL7Bw9lpg0plC5iwxkXgKIhAMypo0JkxqU7jo2dw3oYDPT3EzSOy7JklpmMYlxNCxMLKJKKC4UAAVEChxmBZtTwZnDrA4OBQoHpQExNchSwMwBMtzAisRCzDpUvDFIQcdCpYFLgSREmYGbpdrJGhxEjVRR4SJhREhJgr9yh9VJqDTEbt35qI773ygYuV1y/5jesMxEUszGZBSJHAC4LFWCgvGD2oW+0pWI2xStt/eH/6Wpqi39X6HUoAQF6AcGsAb8Z10nMYK5iIQ0AwgBDMCCAAcSVTABhwG5BJBlnDVQJQNdI1XgCaax4QuYITGOLBh4YF1MwBcNJLTgyUxM4M7PwYhiWiPnh8COYoDGGjwIADKx01ERMTQBwMZYKKGhEfDihdcLggx8Zok//vAZN4HCSlV0bt6FeglwCs/DAABIo0bSozvUqCygO088IAEAgo6KJAKmSAhCcAQ5kAwqFShEAwZAgoMnAMBAIdMqNMScNINKNxqhIwRAzo0AE0LtAMYswdRIB55pDYYYFg5mg5hWATTG8AjEGJHmfNhigyJ0ADzJIDgsR6gOpzJjTdPhC9McoQ3DG6PgqQNWkAhA3ZowooSOiEKYcomKW1FiBjxymasCyV9JRwlEMuWmslomJXm2cOzLX1oOazsGy40w/xniPFQ6dlVSIlZfAK42mCA4sOCzyZUaCoic0VRSb6Rah7d6/M1TWh/SwLNlUfuIAAAAOB4KA0MGZAScXJBmxCGfQiYeKhjINmKgAgBAgeKCkISeYEApiMEmLQILFkvaZCBhnAEmSDIYALxlYMGeB4YuNCnRZc0mBTDJCMlmwzilDMZjOBMQy6djQoYMSoUIFh5PGZ2MmOq5w5sZy5GQMBuggERhgYsYKPmHoYCDSwIgIKIiwYTjABYMKgxNLkCIgIhAgKpACiQAnIGVDGAoiZi0aIo4QGWnoOIxQhMJCBwsHu0x4nNWSjAHMEMJn5yeGEBZdMtGDOEM1kVMpHzJgs1cbMsFAIWGTM5hoKIkQIIzRBwSMzaSYCDIoGmZmpn0GZaDGzEQ0OAaBNcDAsTGeqJg5UYaNA4lJiwxEFMmCQoMCMyBQqSCwUFU5knxCGpBGCgoNAFnsRMEBBAAOokmubi9n6ga7TbiNSm7w4cQ3TfSVr0oxzg8HNpm0DKW+ABUB5ryTEPSLm2onXynq2prkUfxlyLN1j0q/VAAHWEK5EMbZgMXEQoNACFwM6nuHHD5hiFhzaEgaHAICVoYOaUoXEEpxA8NjBzK6hJMYWgYIMZkUCCRpWBsHJnaJhDhjkRxvZocxx46PgEGAwKEMRViDFAqBQ5mKEEWpJRqQJCpyKTSPZKwwRgQwEx4gBlrwoLlYoZR4UbjCz/+7Bk84cKMlXQm5sV6CLgC00AAAEfoR9PDOszoIiALPQAAATzBBR0oWuBC4RjTHmEzDEAjBFzTGiwZMeUOQhGjYXLC0gxZg2ZlQYKRjHrTMthYsEXhAHbCKrwNQNIjPUQKIiqhozKCCBcwhiLc3hzUfYacDBfkW1CwAGRVqWYr2GyqUpqqAmHSRR6hlOxokPtsulmDDpDKJHcsXe49sZJNf/KNyxStkBNFUAcYYSekgg6WQSr1Qqc939nbvTuFmuVcvHJ+ioAAADgWIjAqNGfPmHUG3EnA9JeAIKpWY4iWaIQgMDmOGkyFJwtyLRTHxTh1BoMFipqxQsiMWAKhQCkg1sc5qY0SYiRHLg5nSCnAYICBZSNp3NorMKRMwEeMQKTSggQaVgMQDM+LMaEW4leWjThUmnC44hBqxpJJwFpyITPBQGCgAVEqZS4kFmAGmMIFxgNpSKZsh8GODcH2GD18RkS5BtThjHiKyJRiIDLjdmhgoWgMOWVAaoeFVJUArNL1m2VjQAFEgCFATgwxQAIUHiobMMAUeHkIgDBYWHNhoOypVVPcgCI5phM+aorc2zjLDKvS2WSxFS2E0styn/zvWgLF2f/Y4hrYWQJUlwG0IjSxZYifEN1D0Vs6Qx+8izTvchq0Y6W/8augWTkROW7GYApkGAFATLtpBiMIGhiDA8AmB1FipfJMr5WpLnpaS0gLWBwNkQsfJa14lgTAuoS0kRA0fEyAnfZYdHXdAPpFSPmSRR5aJV/5JV6QL9hRA+MS3Tk+V0HrnKsPJxFKF5qVRL6RVjfRM3Xtjk2I7jT2kTADrToAELkQq9JFQrJJdTZu//7oGTWAAgFRlKbW9UIJYAbLQQAAQ4tA3XsJM8oiYAsdAAABLtyXxdnx0N8l1vcW+nVt4mspUMQSyTQJ0hoWYMxTSB3xL6PpGJTU4EJSqCsCXxAUhZnArXtsJXA2MoUJpHEXkb4UICcl6TnlHqaRtw2du+io/de7DMLOovXVdmZs5S0FNaXmh+tNFzMJSJNBpnYjnFEdk6zZccQOtulLlwcxyxJ5pZpCk8VTEzRoMjIKRN8BZs65x8KtVUVtc0u9jr1MeZR7/6TCa1L7a934xWxNXcQpgDIUsAUmAWVfgaJGVgiEkwgLZjR16iMi3FRPDAzlNqJoQDM6JZysL7SdYeQEFe9Cy2vdWH3XYeV+WFaSDU69mraKDZBJLI/Z/mPv3kNCmPQlaCzufLShLooG6dJ70SfC6ttJSV02kilHNSRx1lK1dpnCHdJOAgYDqgUcTdHGih5jB7MiHrXPapWm7+fOsQ9rL6lqnVbdSq6uqyWUwBbSeAUkZXCEyIxlWsIPZHyqhLpLDJVjxZcwNXMNSIqj2HKMh0VP1uTYoSkICRyGhMmbYwcTOpILSg6k1Plx9JHW7lv8ZbQc9uUXh1GwiNgLw/s15S7T06abruNJBWRnL3ORe/PTuErLkamsIRkAUrc4AKlEm3Eb4orTE+CDDTrl+hvR697maK91Hm79GXN9dQqmBLJeAAvmP/7gGTsAAPCQdz7DDRqJaALHwAAAQ5VCXXsMM9oooBsdBAABCBqgYTDyCJoblgqvQQMkItJPlEB0QUEgGIFCkFJeIQ6PtLh1WiOmLoamLiZUEu0t4EERMjRmxOqlTCFDFA0kd/nqTM3VOkLqUswVekmvapRHolW1uFsQmVChcicJnwoUywUBtZRjazqLG9tuEkDCKJKZmcKrGZAS2XgAm828s0esm15OkooRTGtExq2fZSxtd/ULNdPLd/uXamJi4c0ELW28AnGDEwqEIWBIMtkBqwU4PBsPBBa/UTYTHXTpVxwkQzEI2GTLJUcVEyaMFl13FxCPmBSy0OniAIBlIQBtskJmRMdafJDw8eWVjDI4ihtE8lLRPPTYCTjCJs1gfQrI0x8RptI5ytGrpxzGav9j73Fcj8i+l2YRDRVUzIK2uYAtFQEkGjSi1jnnXKe5dRADXpehN2t/O3dHZQKFNhP6h1FPEVMIoiA0QqA//uAZPOAA29BXHsMM7okQBrvAAABD5kDb+wxLSifACt8AAAED1DwXOJTiIgNGFgl21ADaNYYMMg4qmxa7k3N23sdZqLBcJzclQT8XaOp36EIIVJCcW423anBaWPDqbM0UrDtparLSDSvJpo5pn066H9F8d61GzcoqdS0BHJFE2MS/clJZD5rZJCto8jiDi8onJa2SBLLuAJeKiJxwBkLDTyVVNTvhz3kHu/c9VO1C//8CEG5p8q6QwBlKWABcDYtyzwYydLEAY1UKZAFC/CEsvSRKWEUoUkp5OPQsWF0EV53tk5y5dcanKlnj1xxwpISQukdS9GR1ta9GcMlpZYvdxKWpXdtaWr6cdheqMkXIsogSMS+j9hgRXqJI7UtlV/u/gXi5x6RlhlD25IAuNugM8OUtxxxKlR6pl9NbUUfav9arWMWi6f3/tVKh0fWTEZNsghSpvgB+WvAiwjUuARLIRDzyET0uMgPUBWGgxr/+3Bk/IAD5EBaeyxLkiogOs88IAEOnPtj7DDRKI0AanQgAADqqb0HCUqBOQU6i1Fagm0uqQVMRgVh+XFeh08msyqRoNLZE+kJGyRBToxFPPPnW/W+g0p2iQMNCiFkQPaMKlT5rsbkKk63Iqja77hStT8RHTOEm2tABxCouok1AcsqZQBph4XczQY5Gv/be1ymb8inN+90ChsiqHqZiGIQVCVwA/KxEkgFQecygOIDrg47JUDXZDsXJHFyOUTFmN0yzhnY1Yz5bmFhX3qAS6Aa4Y/ezqnEdjnbaB20DqqdhltgwURm12F5O318dUZvld4Tr9WpZr0CkNvGJLkcNUibZXXUhWShlQhq02tTKwnHLbrEAtW8A0B6AEpteQeCblKSZv9nPJuel3Q27/YtH+7XTMry7mQAFgDg//uAZOeAE6JA2XsMM+ok4BqNBAABDjD1Z+wwz2iVAKn0IAAECZAsUxk0BA4VR0vsJBiSSVIkqzcSjOMMrg0yQn/DPwoFIqFC8UD5m2Z5pIeTFCFcogmySq5RuTVZqNo2R7D5PD45E8zGa4hZMOT24SmaijwumuQJtiYjU2enCYnbRq5FEsyXI7Q7BtJcylKK+X/P4zkJxyadIYYprXAA40+A3GxUwbJqAGLgbU5kz6EO9VQzUqLIZu6RTpX5PsA1ubq8mEMCDAHwCbqOMpGUhNyqIaKBqDURDMGjZAkA3dNZrLgL9rRdxqGSPvqpWqTlV4XAsQoR4GgaKhQ6cTIVVGCRGlN/hMVSQRFCB4XRiNzO+XxbzV/VSzamlCmGtU7pyj0hgjUG6R34lr7B6iXy77fz64EsM3siq0qqICMrioAGU5I5jzKUOFuxsx1pX67L/s+19b/+u3qpmmRBBTANAA8A4bjgJIDokQagkQz/+4Bk9AADnj1Yew9K6iIgGp0EAAEP5QNZ7L0rqJaAafQQAAQQSqHEYShSpN2loxiBRyJgFnCCDcs2OuPzNSNBJYOVMZvth9fZafdfdMosgg2NRAWo4jusUsXt2bdnHI/6cUJUqcUQsxH0U2a5QFdzDvAPUdOhY1y0LrcbaBSSXADyXva80q06Ue1Q9lF/b9n6sWT/X9HKv6Wlh2iFEQAKAHABkQNm6CXmGpbsGdG2IcSYJKVa6ED6I9HII4arIqEKck8c0fMJznOIlqEDDMBOx1eimAtzdDunnw8Hyhojizy6pDaJFJtFEw2Ufuy1idFDrgWwoNBGLDzyTsUDRc4YximxQULTMTWZ87eacogws7koIlG4yEmSsAIlMIpIPtNmAV0HhWsrK2f03eun/f/0TLM8spEAneidSngcJQKwDiRdtAGDiS2C5SSikkoJUMc91Uoo57n8YZ0tjCllankaXcbhsJqOslvEyQx7Ov/7cGT7AAO1PFd7CWVYH+AKjwAAAQ1k41vsMM+ogIApdAAABKXWDyQSCBSaFEzRqOCpeL4T1mf9eVRoZM0cuOipofiTvsP8kI4KPaTMswjbJl6ykp42Zv8hNlMjiRAdkoABBYsPtDJY2L6hZ6I4XzvQ/3IDxn1W3OdnM3mtVCqWZKZEEQABAHAP5i8KsRLQt8ClkLVFQFEauDAlr0yIidRlnkX5cE6Qx6lkKbFC/ym15DQhBd2+CwkyFmJynyGliXR3IcREYnEKhtjCJN+ppRbeiNGYQ3/2yNpCtAiEiMMqgV0JELGFzgZLPgkXQpichBs2UaREogvozgTPHYJba2dDG2DXdQAJcaYYaAiULEr3Y0K67+RSV+/qzSnLNz2xxh6viXinciAAsA4Am2BpJoi/GDlcwIxf5M3/+3Bk9IMDxDhU+w9LWB6gCl0AAAEOSOFTzL0rqJMBKTSBAABYghCiYW5TuZYo64ClKblA6F0hFk/efIjDZgKCQJJCF4pLJqhbWGJ5cH2ETVSk09DOSrRopqJf//+5kROsSL1As3BhZIygIWliFe12qQNDrrQoUWJomldNkYkpGRACygDSEHIH3jWK0rffF1jPV+hv2k+8nq5sseoq9be2UiAAAQBwANsFqpAADwFIu0BImMgEGmKKpMuOnATY7UeTBRKdGkgSRf1wqlUsLlRqtTixnGEnUiQNofRCUISbGrTGUhqPBqmggRp18WtNuiC42uWVRzMz0umb5DDExLpsJTB6Sq/Q2KpFhOzReydQNjyIR8dRHghHNykqeUjKorwTJlMzIwm5IAERJ57SDlDXD1ISQGWRM+5e//uAZOeAA/o3U3sPSugjQCpNCAAADeTdU+wxLyCCgSi4YYAEMDOyfd1M/p7UgXndIlDAQAg9QQjpMgRlGGijAIQ3OHQQ48OVDBw+TvQBACVmw3qEyICEqhuWZsDeSJKhPRoqAt6qAPCRIk+R3HYcJlHJU2JYQk2sa1TXvuasPLsnl3TMzakJJkWMuFwTjBcSieZtLSAExNKpAWjywdE99k8TnTxzAfhpLuPs1JWNCQQVHKAAyBIUUZGW0pfWvXX076e706Od1oSIS1X6d9hiEgACAHAO2IACg0QxsQDhDJUcCBDAOEuiyyxEd0lECLijxckuZa5SJ4oQeRCTjVaggSiiJCP49FbNHBDk6OFD0vBVBeNBL57XL0tXl13FnTheX0mZmYEOtDVKFCyAwNy+UkpbMalNVG8wfNKj0pdz1XDpvonAN4a1RKEQzMgHVIAARNRHNhAGRlINb5m9v0//dH5c74M59NFFlF+v5Zr/+4Bk8oEEFDdSey9i6CPAOi8YAAAPgNdJzL2LoH+A6PxgAADqWMwAWLgAB/iOLpBjSaoMHMwVsZIEmK7pEOXpTSUoCUF6FQaXR9Hg4XkfxCagLJOWun5PJoKDw+aI5W1E4wu1W9Hre+Z4qIFz0jxeEf///jmU1JJmScB0FNqkZ6lX0hXgliZ9y0mmF0hdGQQioiCQ+EgADbOjxprQjIoybM0CHa4GZ/m/aCizgdBZDhHZ6spUy6PUZakIqvmYzHUyACZOAAHmr1bgJGCExdM3mGjmioXKoCW4ep01GGWw8rPdfV67sfYjad+LZRJYYJyzLJsJFTBPg7jQ2J1iZQ3eIZXfmiJlJxU///95iCNSOIbRE+KoV0Ai9PFWTx2rNNX0terKCCMIkBAHgEADnRd12kfYpSLF0eaPoqv4asR1/CI0+Dj+3SXX6n140NWjPpmz3YyABdmFJChyQHNU5EQnA5RrKj8n8IzuzEkDoP/7gGT1gAPaNtJ7L2NYJIQaLyQiDg182U3ssS2IthCofFCNfOWTBCdUHYoPx2bcPz5cxC4Oo9lwVFaSmwof51hg0Dk1amvV5K2LgJItsxH/7OVkmJiySJIOiDmkSBMAmlEgpWJakEcLyyxBFEJmgRxUACXEJuAMLXMICqLhdg5cVemp+jBqnro7gP8BphAl/FjLcxAADQIAD1gC15lSJrBxhyCxQEWfp5B4atQGggkpwpwvakYmrSSOyEnl2woUhSOQgY5FAF4sM6mJ8ThdlhQhkUiUYiwweGUToya8vkdX2Lbbv//7qC2WXUsLEKTUYcsMGijCsd3sQEs76iQrTAMOqAIADgAAAihh5PXZzklNhQsnM4S6pgA2U6GV790u5WtmYIxhAAP+inCugRos2sPC9CS1fwz5TsYAAKDJxDMUGGbNgwCsnY/o+F9W1UdaQuBL1pK/GuRKXMsXUzVw3Qn5Q/8ogB/kykknjhuA//twZP0BAzk2U3s4SPArJCnvDCZfDHTFS+wwz0iYAqh8MIhMYOQfXW/sLgm9F71PZa1q7zusvLeI6xhP//W4tVByTnfs4GLLSIG397ak/6zVPSCEUyABPUGMl52cEznh0w8/ZsuTNAxM4aIydI5AvPyz9XRtRXUdExFrdTEs0ZH6ic63MQAHAgAIRlrBkIn0KgEziZmyPChEtkRiIUJmHWnUyKSmGZDjQRSMb0UnSVp8yRbTCCREBaz/I0eYpa8FYS54bt2Oa6qrvfz1cuc1M7AbW///d62QQoeAtGK8laElDwVRUu4uYa57/VsakiGYWAAAB0AAItlyrOw1nzITyQJssp1esiOZRUS1jlFyuaIOgq7N3obZXEf8SIHWcBxo4Jm5I8cqV0zfbbkAAHg4IYuEzMUCgQ6HCP/7cGT5gTN3NNB7T0riNoT5vyAidQzI2T/sDNpAuZBm+ICN1DOjUHgwaxZgLCyzC6nmUyjMBTv14w06eRlNyjLenRdXMN4eIfxavADoAHkwgKE8DqOZtDDUHMXu30/DiSRHppJb///qNaYYMChQdC/EFFQBo4/zllzmekggmNZzSGeAAAByEAOlgaitdZV7slfXjESALmQ8fM2I0rqSNjSII/a8ehzPO3sj0KbZm/YCKwcOOJUMy4uLWVVoBxX/et3VMAAXBoAOSRAkzmLOEh3OCjB4wLNBimw4FF9pQ4HOCGlT8CvrO5vvE39dOnZ67COiZokQva0pZTrDw2HJMr2l0GwHEh4ZAcIpxVbacx5qKJZX/+Jh4bKIesal5KkbyqrUv9ami31PiFZ4+xoSBvLKIAAPAAB6nxv/+5Bk5wEDaDbQew8y+jmlGY8Z5WENnNk97TzNaPsUpbzDCeTRuaVHECGA2ra9I27WWsecW+DJXGFQawIKZv9fRP7AYQOABQEoCwlUwIO+rcub2nMAAPAZRHYCQE2geZcAcayZ+nzZWzZaMkdaWswmnZfhtYMeB5IPh1BDG1sl5G3Csio9fy9i+jpF0y7STDcJ9RCt7YXkhqYtY/+u3st46q2MsJij1////l3f1a9z30ldnD+/nclNmtU/n6lXec/eEesTWUSXdpCaQAtXXnPgr3TNtq8KzkbDcNKr6UVh0eZh+QZ1vlCZq//9f80wejw4VllJVXNIQHMAQAWaCIMAgAAAO0JtjwVOsRgUBnGoJHkQq+o5UDBGllYxs7sSQQqpkKAKGJgIsmit0xmLFRk7FcMKI2iGIkQNBGQpgmZpBmFERUIOAzGQ4QApflbCqSepdEEiRhYyIQNg8fniIwDh9lSMaKghAFa0TWQvJrH91HZzbM5dM67XHaiU+7MRnIDUzsK2NZdnBkLXb7/MullPTVs6WrhlrU/38Of9kHAISCz/+4Bk/AEzdzbPewhOKDelGX8gwpUO0Ns59YwAKLMUZnqYcAUVCYiCp23gRB8CIC4CIhMBEf8CIPgRDRwTAREJgIiE3Mf/+NSwaln8sRCYCIhMzJhcNcPAMQKYL/fBgAAAABebH/e0S6vrmO8UwjkViXBM6Xhbx6t24NfjMPeoP8uf6sGP+TZAyxX9TPLJOAnyi1KVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cGT7gAblNst+Z2QQQKOJ78e8EgAAAf4cAAAgAAA/w4AABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=";
@@ -6885,115 +6892,6 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
         let particles = [];
         let barriers = [];
         let lastBarrierTime = 0;
-
-        const TROPA10_SERVER_URL = window.TROPA10_SERVER_URL || 'https://tropa10-server.onrender.com';
-        let multiplayerSocket = null;
-        let multiplayerRoom = '';
-        let multiplayerLastEmit = 0;
-        const remotePlayers = new Map();
-        const pendingRemoteStates = new Map();
-
-        function multiplayerRoomCode() {
-            const code = new URLSearchParams(window.location.search).get('room');
-            return code ? code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) : '';
-        }
-
-        function createRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = '';
-            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-            return code;
-        }
-
-        function setRoomInUrl(code) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('room', code);
-            window.history.replaceState({}, '', url.toString());
-        }
-
-        function ensureRemotePlayer(id, state) {
-            if (!player.mesh) {
-                pendingRemoteStates.set(id, state);
-                return;
-            }
-            let remote = remotePlayers.get(id);
-            if (!remote) {
-                remote = player.mesh.clone(true);
-                remote.userData.isRemotePlayer = true;
-                remote.traverse(child => {
-                    if (child.isMesh) child.castShadow = true;
-                });
-                scene.add(remote);
-                remotePlayers.set(id, remote);
-            }
-            remote.position.set(state.x || 0, state.y || 0, state.z || 0);
-            remote.rotation.y = state.yaw || 0;
-            remote.visible = true;
-        }
-
-        function startMultiplayerPrototype() {
-            if (!window.io) {
-                console.error('Socket.io não carregou; multiplayer indisponível.');
-                return;
-            }
-            if (!multiplayerRoom) {
-                multiplayerRoom = multiplayerRoomCode();
-                if (!multiplayerRoom) {
-                    multiplayerRoom = createRoomCode();
-                    setRoomInUrl(multiplayerRoom);
-                    const inviteUrl = window.location.href;
-                    window.prompt('Envie este link para seu amigo entrar na mesma sala:', inviteUrl);
-                }
-            }
-            if (!multiplayerSocket) {
-                multiplayerSocket = window.io(TROPA10_SERVER_URL, {
-                    transports: ['websocket', 'polling']
-                });
-                multiplayerSocket.on('connect', () => {
-                    multiplayerSocket.emit('join-room', multiplayerRoom);
-                });
-                multiplayerSocket.on('room-state', states => {
-                    Object.entries(states || {}).forEach(([id, state]) => {
-                        if (id !== multiplayerSocket.id) ensureRemotePlayer(id, state);
-                    });
-                });
-                multiplayerSocket.on('player-state', state => {
-                    if (!state || state.id === multiplayerSocket.id) return;
-                    ensureRemotePlayer(state.id, state);
-                });
-                multiplayerSocket.on('player-left', id => {
-                    const remote = remotePlayers.get(id);
-                    if (remote) scene.remove(remote);
-                    remotePlayers.delete(id);
-                    pendingRemoteStates.delete(id);
-                });
-            }
-            if (multiplayerSocket.connected) {
-                multiplayerSocket.emit('join-room', multiplayerRoom);
-            }
-        }
-
-        function leaveMultiplayerPrototype() {
-            if (multiplayerSocket && multiplayerSocket.connected) {
-                multiplayerSocket.emit('leave-room');
-            }
-            remotePlayers.forEach(remote => scene.remove(remote));
-            remotePlayers.clear();
-            pendingRemoteStates.clear();
-        }
-
-        function emitMultiplayerState(now) {
-            if (!multiplayerSocket || !multiplayerSocket.connected || !player.mesh) return;
-            if (now - multiplayerLastEmit < 100) return;
-            multiplayerLastEmit = now;
-            multiplayerSocket.emit('player-state', {
-                x: player.mesh.position.x,
-                y: player.mesh.position.y,
-                z: player.mesh.position.z,
-                yaw: player.mesh.rotation.y,
-                hero: selectedHeroKey
-            });
-        }
         let lootItems = [];
         // Bombas espalhadas pelo mapa: o jogador pega com J / botao (limite 4).
         let groundBombs = [];
@@ -13557,6 +13455,113 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
                 return g;
             }
 
+            // Veículos abandonados: trailers e ônibus antigos, com pintura gasta,
+            // ferrugem, vidros escuros/quebrados e rodas envelhecidas.
+            function createAbandonedTrailer(x, z, rotY, bodyColor = 0xb7aa8d) {
+                const g = new THREE.Group();
+                const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.94, metalness: 0.08 });
+                const rustMat = new THREE.MeshStandardMaterial({ color: 0x75452d, roughness: 0.98, metalness: 0.12 });
+                const metalMat = new THREE.MeshStandardMaterial({ color: 0x45484b, roughness: 0.86, metalness: 0.38 });
+                const rubberMat = new THREE.MeshStandardMaterial({ color: 0x17191b, roughness: 0.99 });
+                const glassMat = new THREE.MeshStandardMaterial({ color: 0x18252b, roughness: 0.55, metalness: 0.12 });
+                const trimMat = new THREE.MeshStandardMaterial({ color: 0x9a927f, roughness: 0.9 });
+                const box = (w, h, d, mat, px, py, pz, rz = 0) => {
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                    m.position.set(px, py, pz); m.rotation.z = rz; g.add(m); return m;
+                };
+                // Chassi e carroceria principal (frente voltada para +Z).
+                box(2.35, 0.22, 6.8, metalMat, 0, 0.72, 0);
+                box(2.55, 2.45, 5.9, bodyMat, 0, 2.05, -0.15);
+                box(2.62, 0.16, 6.05, trimMat, 0, 3.30, -0.15);
+                box(2.42, 0.20, 0.16, rustMat, 0, 0.98, 2.82);
+                // Janelas laterais antigas.
+                [-1, 1].forEach(side => {
+                    [-1.95, -0.45, 1.05].forEach((zz, idx) => {
+                        box(0.045, 0.72, 1.02, idx === 1 ? glassMat : trimMat, side * 1.29, 2.35, zz);
+                        if (idx !== 1) box(0.055, 0.56, 0.82, glassMat, side * 1.325, 2.35, zz);
+                    });
+                    // manchas de ferrugem e chapa amassada
+                    box(0.055, 0.42, 0.72, rustMat, side * 1.31, 1.48, -2.15, side * 0.10);
+                    box(0.07, 0.22, 0.52, rustMat, side * 1.32, 2.95, 1.65, -side * 0.08);
+                });
+                // Porta dianteira, para-choque e detalhes do teto.
+                box(1.55, 1.55, 0.07, glassMat, 0, 2.45, 2.82);
+                box(2.60, 0.20, 0.22, metalMat, 0, 0.83, 3.02);
+                box(0.10, 1.72, 0.08, rustMat, 0.78, 2.05, 2.90);
+                box(0.72, 0.18, 0.55, metalMat, -0.62, 3.43, -1.75);
+                // Rodas e cubos.
+                const wheelGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.34, 14);
+                const hubGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.37, 10);
+                [-1, 1].forEach(side => [-1.85, 1.75].forEach(zz => {
+                    const w = new THREE.Mesh(wheelGeo, rubberMat); w.rotation.z = Math.PI / 2;
+                    w.position.set(side * 1.22, 0.52, zz); g.add(w);
+                    const h = new THREE.Mesh(hubGeo, rustMat); h.rotation.z = Math.PI / 2;
+                    h.position.set(side * 1.22, 0.52, zz); g.add(h);
+                }));
+                // Engate e lanterna traseira danificada.
+                const hitch = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.0, 8), metalMat);
+                hitch.rotation.x = Math.PI / 2; hitch.position.set(0, 0.72, -3.65); g.add(hitch);
+                box(0.22, 0.30, 0.10, rustMat, -0.92, 1.10, -3.18);
+                g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+                g.position.set(x, getTerrainHeight(x, z), z); g.rotation.y = rotY;
+                g.userData.isPersistent = true; g.userData.boundsRadius = 5.2; g.userData.noCull = true;
+                scene.add(g); obstacles.push({ x, z, radius: 4.2 }); return g;
+            }
+
+            function createAbandonedBus(x, z, rotY, bodyColor = 0x9b8c68) {
+                const g = new THREE.Group();
+                const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.94, metalness: 0.12 });
+                const rustMat = new THREE.MeshStandardMaterial({ color: 0x70432d, roughness: 0.98, metalness: 0.12 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x202428, roughness: 0.9 });
+                const glassMat = new THREE.MeshStandardMaterial({ color: 0x17252c, roughness: 0.58, metalness: 0.12 });
+                const rubberMat = new THREE.MeshStandardMaterial({ color: 0x151719, roughness: 0.99 });
+                const steelMat = new THREE.MeshStandardMaterial({ color: 0x494b4d, roughness: 0.82, metalness: 0.42 });
+                const box = (w, h, d, mat, px, py, pz, rz = 0) => {
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                    m.position.set(px, py, pz); m.rotation.z = rz; g.add(m); return m;
+                };
+                // Carroceria longa de ônibus urbano antigo.
+                box(2.65, 0.28, 10.2, steelMat, 0, 0.78, 0);
+                box(2.82, 3.05, 9.35, bodyMat, 0, 2.55, -0.12);
+                box(2.90, 0.18, 9.50, rustMat, 0, 1.08, -0.12);
+                box(2.86, 0.16, 9.45, steelMat, 0, 4.10, -0.12);
+                // Para-brisa dianteiro e fileiras de janelas.
+                box(2.30, 1.12, 0.08, glassMat, 0, 3.18, 4.62);
+                box(2.38, 0.72, 0.08, glassMat, 0, 1.88, 4.70);
+                [-1, 1].forEach(side => {
+                    [-3.65, -2.05, -0.45, 1.15, 2.75].forEach((zz, idx) => {
+                        box(0.055, 1.02, 1.28, idx === 2 ? rustMat : glassMat, side * 1.43, 3.05, zz);
+                        if (idx === 2) box(0.065, 0.78, 0.82, darkMat, side * 1.47, 3.05, zz, side * 0.08);
+                    });
+                    // faixa de ferrugem, chapa torta e espelho pendurado
+                    box(0.07, 0.34, 2.2, rustMat, side * 1.44, 1.50, -2.85, side * 0.05);
+                    box(0.14, 0.45, 0.12, steelMat, side * 1.62, 3.48, 4.25, side * 0.18);
+                });
+                // Grade, para-choques e portas.
+                box(1.45, 0.50, 0.10, darkMat, 0, 1.58, 4.78);
+                box(2.88, 0.24, 0.28, steelMat, 0, 0.82, 4.92);
+                box(0.82, 2.10, 0.08, rustMat, 0.78, 2.52, 4.73);
+                box(0.08, 2.45, 0.06, darkMat, 0.78, 2.52, 4.79);
+                box(0.65, 0.28, 0.12, rustMat, -0.92, 1.55, 4.82);
+                // Rodas grandes, com cubos corroídos.
+                const wheelGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.42, 16);
+                const hubGeo = new THREE.CylinderGeometry(0.23, 0.23, 0.45, 10);
+                [-1, 1].forEach(side => [-3.25, 2.95].forEach(zz => {
+                    const w = new THREE.Mesh(wheelGeo, rubberMat); w.rotation.z = Math.PI / 2;
+                    w.position.set(side * 1.38, 0.60, zz); g.add(w);
+                    const h = new THREE.Mesh(hubGeo, rustMat); h.rotation.z = Math.PI / 2;
+                    h.position.set(side * 1.38, 0.60, zz); g.add(h);
+                }));
+                // Escotilha de teto e painel traseiro avariado.
+                box(1.0, 0.14, 1.35, steelMat, 0.45, 4.22, -2.75);
+                box(2.70, 0.42, 0.12, rustMat, 0, 2.0, -4.82);
+                box(0.36, 0.36, 0.12, darkMat, -0.92, 1.45, -4.82);
+                g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+                g.position.set(x, getTerrainHeight(x, z), z); g.rotation.y = rotY;
+                g.userData.isPersistent = true; g.userData.boundsRadius = 7.5; g.userData.noCull = true;
+                scene.add(g); obstacles.push({ x, z, radius: 6.2 }); return g;
+            }
+
             function createOldTractor(x, z, rotY) {
                 const g = new THREE.Group();
                 const paint = new THREE.MeshStandardMaterial({ color: 0x7a3f1d, roughness: 0.88, metalness: 0.22 });
@@ -13917,7 +13922,7 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
             // iluminadas e porta de entrada acessível (sem colisão na porta).
             // -----------------------------------------------------------------
             function createUrbanBlock() {
-                const CX = 0, CZ = -140;      // cruzamento das duas ruas
+                const CX = 0, CZ = -195;      // bairro deslocado mais 40 m para o sul, afastando os prédios do parque
                 const HALF = 50;              // cada rua tem 100 m de comprimento
                 const ROAD_HALF = 5.5;        // 11 m de largura
                 const SIDEWALK = 2.6;         // calçada de cada lado
@@ -14419,6 +14424,32 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
                 }
             });
 
+            // Cinco casas extras em clareiras afastadas do bairro principal.
+            // Os pontos são verificados contra construções e pontos importantes
+            // antes de criar cada casa, para evitar sobreposição com o cenário.
+            const _extraHouseCandidates = [
+                { x: -190, z: -175 }, { x: 150, z: -185 },
+                { x: 195, z: -105 }, { x: -185, z: 105 },
+                { x: 165, z: 155 }, { x: -105, z: 190 },
+                { x:  95, z: 205 }, { x: 205, z: 55 },
+                { x: -205, z: -55 }, { x: 55, z: -190 },
+                { x: -145, z: 35 }, { x: 135, z: 95 }
+            ];
+            let _extraHousesAdded = 0;
+            for (const spot of _extraHouseCandidates) {
+                if (_extraHousesAdded >= 5) break;
+                // Mantém as novas casas fora das ruas centrais e da faixa asfaltada.
+                if (Math.abs(spot.x) < 13 || Math.abs(spot.z) < 13 || Math.abs(spot.z + 22) < 13) continue;
+                if (!isClearOfLandmarks(spot.x, spot.z, 18)) continue;
+                const _tooCloseToHouse = buildings.some(b =>
+                    Math.hypot(b.x - spot.x, b.z - spot.z) < _minHouseGap ||
+                    _housesOverlap(spot.x, spot.z, 13.5, 15.5, 0, b)
+                );
+                if (_tooCloseToHouse) continue;
+                createBuilding(spot.x, spot.z);
+                _extraHousesAdded++;
+            }
+
             const isNearBuilding = (px, pz, pad = 5.5) => {
                 return buildings.some(b =>
                     Math.abs(px - b.x) < (b.width / 2 + pad) &&
@@ -14429,6 +14460,50 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
             // ou uns dentro dos outros durante a geração do cenário.
             const isNearExistingCar = (px, pz, pad = 5.2) =>
                 mapCars.some(c => Math.hypot(px - c.x, pz - c.z) < pad + 2.2);
+
+
+            // Três trailers e dois ônibus abandonados em clareiras do mapa.
+            // A busca pula casas, pontos importantes e objetos já posicionados.
+            const _abandonedVehicleSpots = [
+                { x: 188, z: 188, r: 10 }, { x: -188, z: 188, r: 10 },
+                { x: 188, z: -188, r: 10 }, { x: -188, z: -188, r: 10 },
+                { x: 205, z: 5, r: 10 }, { x: -205, z: 5, r: 10 },
+                { x: 65, z: 188, r: 10 }, { x: -65, z: 188, r: 10 },
+                { x: 65, z: -165, r: 10 }, { x: -65, z: -165, r: 10 },
+                { x: 175, z: 75, r: 10 }, { x: -175, z: 75, r: 10 },
+                { x: 175, z: -75, r: 10 }, { x: -175, z: -75, r: 10 },
+                { x: 0, z: 220, r: 10 }, { x: 0, z: 165, r: 10 }
+            ];
+            const _takeAbandonedSpot = (radius) => {
+                for (let i = 0; i < _abandonedVehicleSpots.length; i++) {
+                    const q = _abandonedVehicleSpots[i];
+                    if (q.used) continue;
+                    if (!isClearOfLandmarks(q.x, q.z, radius + 4)) continue;
+                    if (isNearBuilding(q.x, q.z, radius + 2)) continue;
+                    if (isNearExistingCar(q.x, q.z, radius + 2)) continue;
+                    if (obstacles.some(o => Math.hypot(o.x - q.x, o.z - q.z) < radius + (o.radius || 3) + 3)) continue;
+                    q.used = true;
+                    return q;
+                }
+                return null;
+            };
+            const _trailerSpecs = [
+                { color: 0xb7aa8d, rot: 0.35 },
+                { color: 0x87918b, rot: -0.8 },
+                { color: 0x9b8066, rot: 1.35 }
+            ];
+            _trailerSpecs.forEach(spec => {
+                const spot = _takeAbandonedSpot(7.5);
+                if (spot) createAbandonedTrailer(spot.x, spot.z, spec.rot, spec.color);
+            });
+            const _busSpecs = [
+                { color: 0x9b8c68, rot: -0.45 },
+                { color: 0x7c8983, rot: 0.95 }
+            ];
+            _busSpecs.forEach(spec => {
+                const spot = _takeAbandonedSpot(10.5);
+                if (spot) createAbandonedBus(spot.x, spot.z, spec.rot, spec.color);
+            });
 
             villageCenters.forEach((center, idx) => {
                 // CAIXAS/BLOCOS REMOVIDOS A PEDIDO (os que o usuario marcou de verde
@@ -15439,7 +15514,12 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
             });
 
             const park = new THREE.Group();
-            const parkGroundY = getTerrainHeight(parkX, parkZ);
+            // Nivelar a praça do parque com a cota do bairro urbano ao sul,
+            // evitando que o parque fique visualmente acima das ruas e prédios.
+            const urbanReferenceY = getTerrainHeight(0, -195);
+            const parkGroundY = Number.isFinite(urbanReferenceY)
+                ? urbanReferenceY
+                : getTerrainHeight(parkX, parkZ);
             park.position.set(parkX, parkGroundY, parkZ);
             park.userData.isPersistent = true;
             park.userData.boundsRadius = 38;
@@ -15463,14 +15543,15 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
             ferrisGroup.position.set(-14, 0, -4);
             park.add(ferrisGroup);
 
-            const legMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.82 });
+            // Suportes azuis em formato de A: bases afastadas e pontas unidas no alto.
+            const legMat = new THREE.MeshStandardMaterial({ color: 0x168bff, roughness: 0.32, metalness: 0.82 });
             const legGeo = new THREE.CylinderGeometry(0.35, 0.45, 16, 8);
             const legA = new THREE.Mesh(legGeo, legMat);
             legA.position.set(0, 7.5, 4.2);
-            legA.rotation.x = 0.25;
+            legA.rotation.x = -0.51;
             const legB = new THREE.Mesh(legGeo, legMat);
             legB.position.set(0, 7.5, -4.2);
-            legB.rotation.x = -0.25;
+            legB.rotation.x = 0.51;
             ferrisGroup.add(legA, legB);
 
             const wheelSpinner = new THREE.Group();
@@ -15749,11 +15830,11 @@ const LAND_SOUND_FALLBACKS = [];  // sons embutidos no proprio HTML (offline)
                         float wx = 0.0;
                         float wz = 0.0;
                     #endif
-                    float sway = sin(uTime * 2.1 + wx * 0.14 + wz * 0.11) * 0.20
-                               + cos(uTime * 3.4 + wx * 0.25) * 0.06;
-                    float bend = pow(vGrassHeight, 1.65);
-                    transformed.x += sway * bend;
-                    transformed.z += sway * 0.55 * bend;`
+                    // Grama estática: animação de vento removida para reduzir
+                    // trabalho do vertex shader e melhorar a estabilidade do FPS.
+                    float bend = 0.0;
+                    transformed.x += bend;
+                    transformed.z += bend;`
                 );
                 shader.fragmentShader = 'varying float vGrassHeight;\n' + shader.fragmentShader;
                 shader.fragmentShader = shader.fragmentShader.replace(
@@ -18999,14 +19080,17 @@ function createImageMansion(x, z, rotY = 0) {
             if (islandMoto && islandMoto.root) scene.remove(islandMoto.root);
 
             const root = new THREE.Group();
-            // Skin naked esportiva: tanque prata, carenagem grafite e detalhes metalicos.
-            const frameMat = new THREE.MeshStandardMaterial({ color: 0x202a35, metalness: 0.82, roughness: 0.27 });
-            const bodyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5df, metalness: 0.78, roughness: 0.2 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x090d13, roughness: 0.72, metalness: 0.18 });
-            const metalMat = new THREE.MeshStandardMaterial({ color: 0xaebbc8, metalness: 0.92, roughness: 0.18 });
-            const accentMat = new THREE.MeshStandardMaterial({ color: 0x303b49, metalness: 0.78, roughness: 0.24 });
-            const redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.3 });
-            const lightMat = new THREE.MeshBasicMaterial({ color: 0xf1fbff });
+            // Skin esportiva multicolorida: azul perolizado, vermelho, laranja e detalhes neon.
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x14263d, metalness: 0.86, roughness: 0.22 });
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0878e8, metalness: 0.82, roughness: 0.19 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x080d16, roughness: 0.68, metalness: 0.22 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0xc5d5e5, metalness: 0.94, roughness: 0.16 });
+            const accentMat = new THREE.MeshStandardMaterial({ color: 0xff6a00, metalness: 0.68, roughness: 0.22 });
+            const redMat = new THREE.MeshStandardMaterial({ color: 0xf0263d, metalness: 0.48, roughness: 0.24 });
+            const lightMat = new THREE.MeshBasicMaterial({ color: 0xf4fcff });
+            const cyanMat = new THREE.MeshStandardMaterial({ color: 0x00d9ff, metalness: 0.62, roughness: 0.2, emissive: 0x003b55, emissiveIntensity: 0.45 });
+            const yellowMat = new THREE.MeshStandardMaterial({ color: 0xffd52a, metalness: 0.58, roughness: 0.23 });
+            const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf2f7ff, metalness: 0.48, roughness: 0.25 });
 
             const wheelParts = [];
             function makeWheel(z) {
@@ -19019,6 +19103,9 @@ function createImageMansion(x, z, rotY = 0) {
                 const rim = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.028, 8, 20), metalMat);
                 rim.rotation.y = Math.PI / 2;
                 spin.add(rim);
+                const rimStripe = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.014, 6, 24), z > 0 ? cyanMat : yellowMat);
+                rimStripe.rotation.y = Math.PI / 2;
+                spin.add(rimStripe);
                 const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.18, 12), metalMat);
                 hub.rotation.z = Math.PI / 2;
                 spin.add(hub);
@@ -19097,6 +19184,50 @@ function createImageMansion(x, z, rotY = 0) {
             engineBlock.position.set(0, 0.48, 0.02);
             root.add(engineBlock);
 
+            // Faixas esportivas e carenagens coloridas para dar identidade visual à moto.
+            const tankTopStripe = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.018, 0.53), whiteMat);
+            tankTopStripe.position.set(0, 1.145, 0.29);
+            tankTopStripe.rotation.x = -0.12;
+            root.add(tankTopStripe);
+            const tankSideL = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.13, 0.34), redMat);
+            const tankSideR = tankSideL.clone();
+            tankSideL.position.set(-0.235, 0.86, 0.34);
+            tankSideR.position.set(0.235, 0.86, 0.34);
+            root.add(tankSideL, tankSideR);
+            const sideFlashL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.055, 0.39), cyanMat);
+            const sideFlashR = sideFlashL.clone();
+            sideFlashL.position.set(-0.258, 0.69, 0.03);
+            sideFlashR.position.set(0.258, 0.69, 0.03);
+            sideFlashL.rotation.x = 0.12;
+            sideFlashR.rotation.x = 0.12;
+            root.add(sideFlashL, sideFlashR);
+            const tailStripe = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.025, 0.30), yellowMat);
+            tailStripe.position.set(0, 1.0, -0.78);
+            root.add(tailStripe);
+            const frontNose = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.075, 0.10), redMat);
+            frontNose.position.set(0, 1.105, 0.88);
+            root.add(frontNose);
+            const frontNoseLine = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.025, 0.105), yellowMat);
+            frontNoseLine.position.set(0, 1.15, 0.88);
+            root.add(frontNoseLine);
+            // Pequenas aletas laterais em laranja e branco, sem alterar a estrutura da moto.
+            [-1, 1].forEach(side => {
+                const fairing = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.16, 0.32), redMat);
+                fairing.position.set(side * 0.235, 0.57, 0.30);
+                fairing.rotation.x = -0.18;
+                root.add(fairing);
+                const fairingMark = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.035, 0.22), whiteMat);
+                fairingMark.position.set(side * 0.278, 0.60, 0.30);
+                fairingMark.rotation.x = -0.18;
+                root.add(fairingMark);
+            });
+            const underGlow = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.035, 0.78), cyanMat);
+            underGlow.position.set(0, 0.34, 0.02);
+            root.add(underGlow);
+            const frontCaliperAccent = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.12, 0.09), yellowMat);
+            frontCaliperAccent.position.set(-0.17, 0.47, 0.99);
+            root.add(frontCaliperAccent);
+
             root.traverse(obj => { if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; } });
             // A moto fica estacionada perto do ponto inicial da ilha.
             const spawnX = 4.2, spawnZ = 20;
@@ -19129,7 +19260,13 @@ function createImageMansion(x, z, rotY = 0) {
                 player.isCrouching = false;
                 player.mesh.position.set(islandMoto.x, getWalkableHeight(islandMoto.x, islandMoto.z, -Infinity) + 0.38, islandMoto.z);
                 player.mesh.rotation.y = islandMoto.yaw;
-                islandMoto.root.position.set(islandMoto.x, getWalkableHeight(islandMoto.x, islandMoto.z, -Infinity), islandMoto.z);
+                const entryTerrainY = getTerrainHeight(islandMoto.x, islandMoto.z);
+                const entryWalkY = getWalkableHeight(islandMoto.x, islandMoto.z, -Infinity);
+                const entryGroundY = Number.isFinite(entryWalkY)
+                    ? THREE.MathUtils.clamp(entryWalkY, entryTerrainY - 0.35, entryTerrainY + 2.8)
+                    : entryTerrainY;
+                islandMoto.root.visible = true;
+                islandMoto.root.position.set(islandMoto.x, entryGroundY, islandMoto.z);
                 islandMoto.root.rotation.y = islandMoto.yaw;
             } else {
                 islandMoto.riding = false;
@@ -19165,11 +19302,21 @@ function createImageMansion(x, z, rotY = 0) {
             islandMoto.x += Math.sin(islandMoto.yaw) * islandMoto.speed * delta;
             islandMoto.z += Math.cos(islandMoto.yaw) * islandMoto.speed * delta;
 
-            const limit = MAP_SIZE / 2 + 75;
+            // Mantem a moto dentro da ilha: fora da faixa de terra ela podia
+            // cair no nivel do oceano e parecer desaparecer em certas regioes.
+            const limit = MAP_SIZE / 2 - 5;
             islandMoto.x = Math.max(-limit, Math.min(limit, islandMoto.x));
             islandMoto.z = Math.max(-limit, Math.min(limit, islandMoto.z));
-            const groundY = getWalkableHeight(islandMoto.x, islandMoto.z, -Infinity);
+            // Altura segura: descarta valores nao finitos e colisores muito altos
+            // que poderiam jogar a moto para dentro/atrás de uma estrutura.
+            const terrainBaseY = getTerrainHeight(islandMoto.x, islandMoto.z);
+            const walkY = getWalkableHeight(islandMoto.x, islandMoto.z, -Infinity);
+            const groundY = Number.isFinite(walkY)
+                ? THREE.MathUtils.clamp(walkY, terrainBaseY - 0.35, terrainBaseY + 2.8)
+                : terrainBaseY;
+            islandMoto.root.visible = true;
             islandMoto.root.position.set(islandMoto.x, groundY, islandMoto.z);
+            islandMoto.root.updateMatrixWorld(true);
             islandMoto.root.rotation.y = islandMoto.yaw;
             islandMoto.root.rotation.z = -steer * Math.min(0.22, Math.abs(islandMoto.speed) * 0.006);
             const spin = islandMoto.speed * delta * 2.5;
@@ -19187,6 +19334,27 @@ function createImageMansion(x, z, rotY = 0) {
             player.walkCycle += Math.abs(islandMoto.speed) * delta * 0.15;
             animateHumanoid(player.parts, Math.abs(islandMoto.speed) > 0.5, false, delta,
                 player.walkCycle, 0, false, true, { inCar: true, crouch: 0 });
+
+            // Pose dedicada de piloto: o ramo inCar da animacao antiga nao aplicava
+            // as rotacoes finais dos membros e o heroi acabava voltando a ficar em pe.
+            const riderBlend = Math.min(1, Math.max(0.001, delta) * 24);
+            const riderLerp = (obj, axis, value) => {
+                if (obj) obj.rotation[axis] = THREE.MathUtils.lerp(obj.rotation[axis], value, riderBlend);
+            };
+            riderLerp(player.parts.leftLegPivot, 'x', -1.12);
+            riderLerp(player.parts.rightLegPivot, 'x', -1.12);
+            riderLerp(player.parts.leftLegPivot, 'z', -0.035);
+            riderLerp(player.parts.rightLegPivot, 'z', 0.035);
+            riderLerp(player.parts.leftKneePivot, 'x', 1.28);
+            riderLerp(player.parts.rightKneePivot, 'x', 1.28);
+            riderLerp(player.parts.leftArmPivot, 'x', -1.02);
+            riderLerp(player.parts.rightArmPivot, 'x', -1.02);
+            riderLerp(player.parts.leftArmPivot, 'z', -0.16);
+            riderLerp(player.parts.rightArmPivot, 'z', 0.16);
+            riderLerp(player.parts.leftElbowPivot, 'x', -0.72);
+            riderLerp(player.parts.rightElbowPivot, 'x', -0.72);
+            riderLerp(player.parts.chest, 'x', 0.18);
+            riderLerp(player.parts.waist, 'x', 0.08);
 
             // Câmera de perseguição acompanha a moto sem alterar a mira/skin do jogo.
             const fwd = new THREE.Vector3(Math.sin(islandMoto.yaw), 0, Math.cos(islandMoto.yaw));
@@ -23211,15 +23379,7 @@ function createImageMansion(x, z, rotY = 0) {
             ctx.arc(obx, obz, 5.2, 0, Math.PI * 2);
             ctx.stroke();
 
-            bots.forEach(bot => {
-                if (!bot.alive) return;
-                const bx = (bot.mesh.position.x + MAP_SIZE / 2) * scale;
-                const bz = (bot.mesh.position.z + MAP_SIZE / 2) * scale;
-                ctx.fillStyle = '#ef4444';
-                ctx.beginPath();
-                ctx.arc(bx, bz, 2.5, 0, Math.PI * 2);
-                ctx.fill();
-            });
+            // Oponentes NÃO aparecem no minimapa (pontos vermelhos removidos).
 
             const px = (player.mesh.position.x + MAP_SIZE / 2) * scale;
             const pz = (player.mesh.position.z + MAP_SIZE / 2) * scale;
@@ -23409,7 +23569,6 @@ function createImageMansion(x, z, rotY = 0) {
         }
 
         function returnToLobby() {
-            leaveMultiplayerPrototype();
             setGamePhase(1);
             stopVictoryConfetti();
             isShootingHeld = false;
@@ -24636,7 +24795,6 @@ function createImageMansion(x, z, rotY = 0) {
         }
 
         function startGame() {
-            startMultiplayerPrototype();
             // Começa a partida DE MÃOS VAZIAS: o boneco cai de paraquedas sem arma.
             try {
                 if (player && player.parts) {
@@ -25017,8 +25175,6 @@ function createImageMansion(x, z, rotY = 0) {
             // Guarda contra saltos (aba em segundo plano, GC longo): 0.08 s é o
             // teto; abaixo de 0.001 s o relógio não andou de verdade.
             const delta = Math.min(Math.max(_rawDelta, 0.001), 0.08);
-            emitMultiplayerState(nowMs);
-            pendingRemoteStates.forEach((state, id) => ensureRemotePlayer(id, state));
             window._kimeraLastDelta = delta;
             grassWindUniform.value += delta;
             _clothAnimUniforms.uClothTime.value += delta;
@@ -25325,6 +25481,8 @@ function createImageMansion(x, z, rotY = 0) {
             floorGlowDisc.rotation.x = -Math.PI / 2;
             floorGlowDisc.position.y = -0.072;
             pedestalGroup.add(floorGlowDisc);
+            // Rebaixar levemente o pedestal no lobby para esconder o corte na base do personagem.
+            pedestalGroup.position.y = -0.12;
             pScene.add(pedestalGroup);
 
             const pCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 40);
