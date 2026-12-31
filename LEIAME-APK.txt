@@ -1,0 +1,21 @@
+TROPA10 - APK
+=============
+Package: com.tropa10.game
+Versao: 1.0 (versionCode 1)
+minSdk 24 (Android 7.0) / targetSdk 34 (Android 14)
+Orientacao: paisagem (sensorLandscape)
+
+Arquivo de assinatura: tropa10.keystore
+Alias: tropa10
+Senha do keystore e da chave: tropa10pass
+Validade: 10000 dias
+GUARDE ESTE KEYSTORE. Para atualizar o app depois, e preciso assinar
+com a MESMA chave, senao o Android nao deixa instalar por cima.
+
+Como instalar no celular:
+1) Copie TROPA10.apk para o telefone (cabo, Drive, WhatsApp, etc).
+2) Ative "Instalar apps desconhecidos" para o app de onde abriu o arquivo.
+3) Toque no APK e confirme a instalacao.
+
+Requisitos: Android 7.0+, GPU com OpenGL ES 3.0 (WebGL), espaco ~10 MB.
+O jogo roda 100% offline: o index.html e o Three.js vao embutidos no APK.
